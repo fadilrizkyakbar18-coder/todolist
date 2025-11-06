@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Interaktif</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-section input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .input-section input:focus {
+            border-color: #2575fc;
+            outline: none;
+        }
+        
+        .input-section button {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .input-section button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 117, 252, 0.4);
+        }
+        
+        .stats {
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .task-count {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filter-btn {
+            padding: 6px 12px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active {
+            background: linear-gradient(135deg, #2575fc 0%, #6a11cb 100%);
+            color: white;
+        }
+        
+        .task-list {
+            padding: 0 20px 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .task-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .task-item.completed {
+            background-color: #e8f5e9;
+            opacity: 0.8;
+        }
+        
+        .task-checkbox {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .task-text {
+            flex: 1;
+            font-size: 16px;
+        }
+        
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .delete-btn {
+            background-color: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .task-item:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ff0000;
+            transform: scale(1.1);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+        
+        .empty-state img {
+            width: 100px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 8px;
+            }
+            
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .input-section button {
+                width: 100%;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+            
+            .filters {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>To-Do List</h1>
+            <p>Kelola tugas harian Anda dengan mudah</p>
+        </div>
+        
+        <div class="input-section">
+            <input type="text" id="taskInput" placeholder="Tambahkan tugas baru...">
+            <button id="addTaskBtn">+</button>
+        </div>
+        
+        <div class="stats">
+            <div class="task-count">
+                <span id="activeTasksCount">0</span> tugas aktif
+            </div>
+            <div class="filters">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="active">Aktif</button>
+                <button class="filter-btn" data-filter="completed">Selesai</button>
+            </div>
+        </div>
+        
+        <div class="task-list" id="taskList">
+            <div class="empty-state">
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23666'%3E%3Cpath d='M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z'/%3E%3C/svg%3E" alt="No tasks">
+                <p>Tidak ada tugas. Tambahkan tugas baru!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Inisialisasi variabel
+            let tasks = [];
+            let currentFilter = 'all';
+            
+            // Fungsi untuk memperbarui tampilan daftar tugas
+            function updateTaskList() {
+                const taskList = $('#taskList');
+                taskList.empty();
+                
+                // Filter tugas berdasarkan status
+                let filteredTasks = tasks;
+                if (currentFilter === 'active') {
+                    filteredTasks = tasks.filter(task => !task.completed);
+                } else if (currentFilter === 'completed') {
+                    filteredTasks = tasks.filter(task => task.completed);
+                }
+                
+                // Tampilkan pesan jika tidak ada tugas
+                if (filteredTasks.length === 0) {
+                    const emptyState = $('<div class="empty-state"></div>');
+                    let message = '';
+                    let icon = '';
+                    
+                    if (currentFilter === 'all') {
+                        message = 'Tidak ada tugas. Tambahkan tugas baru!';
+                        icon = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'%3E%3Cpath d=\'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\'/%3E%3C/svg%3E';
+                    } else if (currentFilter === 'active') {
+                        message = 'Tidak ada tugas aktif. Selamat!';
+                        icon = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'%3E%3Cpath d=\'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z\'/%3E%3C/svg%3E';
+                    } else {
+                        message = 'Tidak ada tugas yang selesai. Ayo kerjakan tugas Anda!';
+                        icon = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23666\'%3E%3Cpath d=\'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z\'/%3E%3C/svg%3E';
+                    }
+                    
+                    emptyState.html(`<img src="${icon}" alt="No tasks"><p>${message}</p>`);
+                    taskList.append(emptyState);
+                    return;
+                }
+                
+                // Tampilkan setiap tugas
+                filteredTasks.forEach(task => {
+                    const taskItem = $('<div class="task-item"></div>');
+                    if (task.completed) {
+                        taskItem.addClass('completed');
+                    }
+                    
+                    taskItem.html(`
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-id="${task.id}">
+                        <span class="task-text">${task.text}</span>
+                        <button class="delete-btn" data-id="${task.id}">×</button>
+                    `);
+                    
+                    taskList.append(taskItem);
+                });
+                
+                // Perbarui jumlah tugas aktif
+                updateTaskCount();
+            }
+            
+            // Fungsi untuk memperbarui jumlah tugas aktif
+            function updateTaskCount() {
+                const activeTasks = tasks.filter(task => !task.completed).length;
+                $('#activeTasksCount').text(activeTasks);
+            }
+            
+            // Event handler untuk menambahkan tugas baru
+            $('#addTaskBtn').click(function() {
+                const taskInput = $('#taskInput');
+                const taskText = taskInput.val().trim();
+                
+                if (taskText) {
+                    // Tambahkan tugas baru ke array
+                    const newTask = {
+                        id: Date.now(),
+                        text: taskText,
+                        completed: false
+                    };
+                    
+                    tasks.push(newTask);
+                    
+                    // Reset input
+                    taskInput.val('');
+                    
+                    // Perbarui tampilan
+                    updateTaskList();
+                }
+            });
+            
+            // Event handler untuk menambahkan tugas dengan menekan Enter
+            $('#taskInput').keypress(function(e) {
+                if (e.which === 13) {
+                    $('#addTaskBtn').click();
+                }
+            });
+            
+            // Event handler untuk menandai tugas sebagai selesai
+            $(document).on('change', '.task-checkbox', function() {
+                const taskId = parseInt($(this).data('id'));
+                const task = tasks.find(t => t.id === taskId);
+                
+                if (task) {
+                    task.completed = $(this).is(':checked');
+                    
+                    // Efek visual saat menandai tugas selesai
+                    const taskItem = $(this).closest('.task-item');
+                    if (task.completed) {
+                        taskItem.addClass('completed').fadeTo(200, 0.8);
+                    } else {
+                        taskItem.removeClass('completed').fadeTo(200, 1);
+                    }
+                    
+                    updateTaskCount();
+                }
+            });
+            
+            // Event handler untuk menghapus tugas
+            $(document).on('click', '.delete-btn', function() {
+                const taskId = parseInt($(this).data('id'));
+                const taskItem = $(this).closest('.task-item');
+                
+                // Animasi penghapusan
+                taskItem.animate({
+                    opacity: 0,
+                    marginLeft: '100px'
+                }, 300, function() {
+                    // Hapus tugas dari array
+                    tasks = tasks.filter(t => t.id !== taskId);
+                    
+                    // Perbarui tampilan
+                    updateTaskList();
+                });
+            });
+            
+            // Event handler untuk filter
+            $('.filter-btn').click(function() {
+                // Hapus kelas aktif dari semua tombol filter
+                $('.filter-btn').removeClass('active');
+                
+                // Tambahkan kelas aktif ke tombol yang diklik
+                $(this).addClass('active');
+                
+                // Perbarui filter saat ini
+                currentFilter = $(this).data('filter');
+                
+                // Perbarui tampilan
+                updateTaskList();
+            });
+            
+            // Inisialisasi tampilan
+            updateTaskList();
+        });
+    </script>
+</body>
+</html>
